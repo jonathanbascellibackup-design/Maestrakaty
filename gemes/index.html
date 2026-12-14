@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giochi Didattici per la LIM - Maestra Katiuscia Iezzi</title>
+
+    <meta name="description" content="Piattaforma di giochi educativi e attività interattive per la LIM creata dalla Maestra Katiuscia Iezzi. Risorse di Geografia per la Scuola Primaria.">
+    <meta name="keywords" content="Maestra Katiuscia Iezzi, giochi didattici, LIM, geografia classe terza, carte geografiche, escape room didattica, quiz lim">
+    <meta name="author" content="Maestra Katiuscia Iezzi">
+    
+    <meta property="og:title" content="Giochi Didattici - Maestra Katiuscia Iezzi">
+    <meta property="og:description" content="Attività interattive per la LIM e la didattica digitale nella Scuola Primaria.">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts per massima leggibilità -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome per icone didattiche -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "Giochi Didattici - Maestra Katiuscia Iezzi",
+      "founder": {
+        "@type": "Person",
+        "name": "Katiuscia Iezzi"
+      },
+      "description": "Raccolta di giochi interattivi per la LIM e risorse digitali per docenti e alunni della Scuola Primaria.",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Attività Interattive di Geografia",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "CreativeWork",
+              "name": "Escape Room: Il Laboratorio del Cartografo"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "CreativeWork",
+              "name": "Sfida alla LIM: Le Carte Geografiche"
+            }
+          }
+        ]
+      }
+    }
+    </script>
+
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --accent: #f59e0b;
+            --bg-page: #f0fdfa;
+            --text-dark: #1e293b;
+            --text-muted: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            background-image: radial-gradient(#ccfbf1 2px, transparent 2px);
+            background-size: 28px 28px;
+            color: var(--text-dark);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka', sans-serif;
+            margin-top: 0;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            color: #ffffff;
+            padding: 40px 20px 50px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent);
+            box-shadow: 0 4px 20px rgba(15, 118, 110, 0.2);
+        }
+
+        .badge-docente {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fde68a;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        header p.subtitle {
+            font-size: 1.25rem;
+            max-width: 780px;
+            margin: 0 auto 25px auto;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        /* Barra di Ricerca */
+        .search-container {
+            position: relative;
+            max-width: 480px;
+            margin: 0 auto;
+            z-index: 100;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 20px 15px 48px;
+            border-radius: 30px;
+            border: 3px solid #ffffff;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            outline: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: border-color 0.2s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--accent);
+        }
+
+        #risultatiRicerca {
+            position: absolute;
+            top: 62px;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 2px solid var(--primary-light);
+            border-radius: 18px;
+            display: none;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            text-align: left;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 6px 0;
+        }
+
+        #risultatiRicerca div {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text-dark);
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        #risultatiRicerca div:last-child {
+            border-bottom: none;
+        }
+
+        #risultatiRicerca div:hover {
+            background-color: #f0fdfa;
+            color: var(--primary);
+        }
+
+        /* Contenitore Principale */
+        main {
+            max-width: 1100px;
+            margin: -25px auto 60px auto;
+            padding: 0 20px;
+        }
+
+        /* Sezione Materie / Introduzione */
+        .info-banner {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            border: 2px solid #ccfbf1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .info-banner-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .info-banner-text i {
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+
+        /* Griglia Progetti */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 32px;
+        }
+
+        .project-card {
+            background: #ffffff;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.08);
+            border: 3px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 35px rgba(15, 118, 110, 0.15);
+            border-color: var(--primary-light);
+        }
+
+        .card-header {
+            padding: 28px 28px 20px 28px;
+            color: #ffffff;
+            position: relative;
+        }
+
+        .card-header.escape-theme {
+            background: linear-gradient(135deg, #312e81 0%, #4338ca 100%);
+            border-bottom: 4px solid #f59e0b;
+        }
+
+        .card-header.quiz-theme {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+            border-bottom: 4px solid #fbbf24;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-materia {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .tag-classe {
+            background-color: #fde047;
+            color: #1e293b;
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 14px;
+        }
+
+        .titolo-progetto {
+            font-size: 1.75rem;
+            line-height: 1.2;
+            margin-bottom: 0;
+        }
+
+        .card-body {
+            padding: 26px 28px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-description {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 26px 0;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 15px 18px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .features-list li {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .features-list i {
+            color: var(--primary);
+            width: 18px;
+            text-align: center;
+        }
+
+        .btn-play {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+        }
+
+        .btn-escape {
+            background-color: #f59e0b;
+            color: #1e1b4b;
+            box-shadow: 0 5px 0 #b45309;
+        }
+
+        .btn-escape:hover {
+            background-color: #fbbf24;
+            transform: translateY(-2px);
+        }
+
+        .btn-quiz {
+            background-color: #0f766e;
+            color: #ffffff;
+            box-shadow: 0 5px 0 #115e59;
+        }
+
+        .btn-quiz:hover {
+            background-color: #14b8a6;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #ffffff;
+            border-top: 2px solid #e2e8f0;
+            text-align: center;
+            padding: 25px 20px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        footer strong {
+            color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2.1rem;
+            }
+            header p.subtitle {
+                font-size: 1.05rem;
+            }
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- INTESTAZIONE -->
+    <header>
+        <div class="badge-docente">
+            <i class="fa-solid fa-chalkboard-user"></i> Risorse Digitali per la Scuola Primaria
+        </div>
+        <h1>Laboratorio Didattico Interattivo</h1>
+        <p class="subtitle">
+            Benvenuti nella raccolta ufficiale di giochi educativi progettati dalla <strong>Maestra Katiuscia Iezzi</strong> per rendere le lezioni alla LIM coinvolgenti, inclusive e divertenti.
+        </p>
+
+        <!-- Barra di ricerca rapida -->
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" onkeyup="cercaProgetti()" placeholder="Cerca attività (es. Carte, Escape Room, Quiz)...">
+            </div>
+            <div id="risultatiRicerca"></div>
+        </div>
+    </header>
+
+    <!-- CORPO PRINCIPALE -->
+    <main>
+        <!-- Barra informativa per i colleghi docenti -->
+        <div class="info-banner">
+            <div class="info-banner-text">
+                <i class="fa-solid fa-display"></i>
+                <span>Tutti i giochi sono ottimizzati per l'uso touch alla <strong>LIM</strong>, su tablet e computer, senza bisogno di installazione o registrazione.</span>
+            </div>
+        </div>
+
+        <!-- GRIGLIA DEI PROGETTI -->
+        <div class="projects-grid">
+
+            <!-- PROGETTO 1: ESCAPE ROOM -->
+            <article class="project-card" data-keywords="escape room carte geografiche cartografo pianta fisica tematica mappamondo planisfero abruzzo">
+                <div>
+                    <div class="card-header escape-theme">
+                        <div class="card-tags">
+                            <span class="tag tag-materia"><i class="fa-solid fa-earth-europe"></i> Geografia</span>
+                            <span class="tag tag-classe">Classe 3ª Primaria</span>
+                        </div>
+                        <div class="card-icon">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+                        <h2 class="titolo-progetto">Escape Room: Il Laboratorio del Cartografo</h2>
+                    </div>
+
+                    <div class="card-body">
+                        <div>
+                            <p class="card-description">
+                                Il vecchio geografo <strong>Professor Bussola</strong> ha chiuso a chiave la porta del laboratorio! Per fuggire, la classe deve collaborare ed esplorare <strong>4 stanze segrete</strong>, risolvendo enigmi sulle carte geografiche per scoprire le 4 cifre del lucchetto finale.
+                            </p>
+
+                            <ul class="features-list">
+                                <li><i class="fa-solid fa-door-open"></i> 4 stanze interattive (Pianta, Carta Fisica, Tematica, Vero/Falso)</li>
+                                <li><i class="fa-solid fa-stopwatch"></i> Cronometro di classe ed effetti sonori integrati</li>
+                                <li><i class="fa-solid fa-lock"></i> Lucchetto combinato finale con festeggiamento</li>
+                            </ul>
+                        </div>
+
+                        <a href="/le-carte/escape-room/" class="btn-play btn-escape">
+                            <i class="fa-solid fa-play"></i> Avvia Escape Room
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- PROGETTO 2: QUIZ ALLA LIM -->
+            <article class="project-card" data-keywords="quiz sfida lim carte geografiche pianta fisica politica tematica mappamondo planisfero squadre">
+                <div>
+                    <div class="card-header quiz-theme">
+                        <div class="card-tags">
+                            <span class="tag tag-materia"><i class="fa-solid fa-compass"></i> Geografia</span>
+                            <span class="tag tag-classe">Classe 3ª Primaria</span>
+                        </div>
+                        <div class="card-icon">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <h2 class="titolo-progetto">Sfida alla LIM: Le Carte Geografiche</h2>
+                    </div>
+
+                    <div class="card-body">
+                        <div>
+                            <p class="card-description">
+                                Un gioco a quiz ricco di illustrazioni vettoriali per imparare a distinguere <strong>Pianta, Carta Fisica, Politica, Tematica, Mappamondo e Planisfero</strong>. Include due modalità di gioco (<em>"Che Carta È?"</em> e <em>"Missione Esploratore"</em>) con spiegazione immediata dopo ogni risposta.
+                            </p>
+
+                            <ul class="features-list">
+                                <li><i class="fa-solid fa-users"></i> Modalità <strong>Classe Intera</strong> oppure sfida <strong>2 Squadre (Sole vs Luna)</strong></li>
+                                <li><i class="fa-solid fa-hand-pointer"></i> Pulsanti giganti ad alta leggibilità per il tocco alla LIM</li>
+                                <li><i class="fa-solid fa-lightbulb"></i> Feedback didattico spiegato ad ogni turno</li>
+                            </ul>
+                        </div>
+
+                        <a href="/le-carte/quiz/" class="btn-play btn-quiz">
+                            <i class="fa-solid fa-play"></i> Gioca alla LIM
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p style="margin: 0 0 6px 0;">
+            © 2026 <strong>Maestra Katiuscia Iezzi</strong> • Piattaforma di Giochi Didattici per Docenti
+        </p>
+        <p style="margin: 0; font-size: 0.85rem;">
+            Risorse educative gratuite per la didattica digitale in classe.
+        </p>
+    </footer>
+
+    <!-- SCRIPT RICERCA -->
+    <script>
+        function cercaProgetti() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase().trim();
+            const boxRisultati = document.getElementById('risultatiRicerca');
+            const cards = document.querySelectorAll('.project-card');
+
+            boxRisultati.innerHTML = '';
+
+            if (filter === "") {
+                boxRisultati.style.display = "none";
+                cards.forEach(card => card.style.display = "flex");
+                return;
+            }
+
+            let trovati = 0;
+
+            cards.forEach((card) => {
+                const titoloEl = card.querySelector('.titolo-progetto');
+                const testoTitolo = titoloEl.innerText;
+                const keywords = card.getAttribute('data-keywords') || '';
+                const descrizione = card.querySelector('.card-description').innerText;
+
+                const match = testoTitolo.toLowerCase().includes(filter) ||
+                              keywords.toLowerCase().includes(filter) ||
+                              descrizione.toLowerCase().includes(filter);
+
+                if (match) {
+                    trovati++;
+                    card.style.display = "flex";
+
+                    const elemento = document.createElement('div');
+                    elemento.innerHTML = `<i class="fa-solid fa-gamepad" style="color:#0f766e; margin-right:8px;"></i> ${testoTitolo}`;
+                    elemento.onclick = function() {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        boxRisultati.style.display = "none";
+                        input.value = testoTitolo;
+                    };
+                    boxRisultati.appendChild(elemento);
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            boxRisultati.style.display = trovati > 0 ? "block" : "none";
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.id !== 'searchInput' && e.target.id !== 'risultatiRicerca') {
+                document.getElementById('risultatiRicerca').style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
