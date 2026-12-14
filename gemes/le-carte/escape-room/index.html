@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room: Il Laboratorio del Cartografo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito per una grafica da gioco d'avventura leggibile alla LIM -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Tone.js per effetti sonori da Escape Room -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #1e1b4b;
+      background-image: radial-gradient(#312e81 2px, transparent 2px);
+      background-size: 32px 32px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Pulsanti 3D tattili per LIM */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Animazioni */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6); }
+      50% { box-shadow: 0 0 20px 6px rgba(251, 191, 36, 0.4); }
+    }
+    .glow-gold {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== HEADER: BARRA DEGLI INDIZI E DEL CODICE SEGRETO ==================== -->
+  <header class="w-full bg-indigo-950/95 border-b-4 border-amber-500 text-white px-4 sm:px-8 py-3 shadow-xl flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 bg-amber-400 text-indigo-950 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+        <i class="fa-solid fa-key"></i>
+      </div>
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-amber-300 block">Escape Room • Classe 3ª</span>
+        <h1 class="text-lg sm:text-2xl font-bold leading-none">Il Laboratorio del Cartografo</h1>
+      </div>
+    </div>
+
+    <!-- Inventario delle 4 Cifre Segrete raccolte -->
+    <div id="hud-inventory" class="hidden items-center gap-2 sm:gap-3 bg-indigo-900/90 border-2 border-indigo-600 px-3 sm:px-5 py-2 rounded-2xl">
+      <span class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase hidden md:inline mr-1">
+        <i class="fa-solid fa-lock mr-1"></i> Codice Uscita:
+      </span>
+      <div id="digit-slot-0" class="w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-indigo-950 border-2 border-dashed border-indigo-400 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-400">?</div>
+      <div id="digit-slot-1" class="w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-indigo-950 border-2 border-dashed border-indigo-400 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-400">?</div>
+      <div id="digit-slot-2" class="w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-indigo-950 border-2 border-dashed border-indigo-400 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-400">?</div>
+      <div id="digit-slot-3" class="w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-indigo-950 border-2 border-dashed border-indigo-400 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-400">?</div>
+    </div>
+
+    <!-- Controlli Audio & Timer/Reset -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div id="hud-timer" class="hidden bg-indigo-900 border-2 border-indigo-500 px-3 py-2 rounded-2xl font-extrabold text-amber-300 text-base sm:text-lg">
+        <i class="fa-solid fa-stopwatch mr-1"></i> <span id="timer-display">00:00</span>
+      </div>
+
+      <button id="btn-sound" onclick="toggleSound()"
+        class="btn-3d bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold px-3.5 py-2.5 rounded-2xl text-base sm:text-lg flex items-center gap-2 cursor-pointer">
+        <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        <span class="hidden lg:inline">Suoni</span>
+      </button>
+
+      <button id="btn-restart" onclick="resetEscapeRoom()"
+        class="hidden btn-3d bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3.5 py-2.5 rounded-2xl text-base sm:text-lg flex items-center gap-2 cursor-pointer" title="Ricomincia Escape Room">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== AREA PRINCIPALE ==================== -->
+  <main class="flex-grow flex items-center justify-center p-4 sm:p-6 z-10">
+
+    <!-- 1. SCHERMATA INTRODUTTIVA (STORIA DELL'ESCAPE ROOM) -->
+    <section id="screen-intro" class="w-full max-w-4xl bg-amber-50 rounded-3xl shadow-2xl border-4 border-amber-500 p-6 sm:p-10 text-center animate-pop">
+      <div class="w-20 h-20 sm:w-24 sm:h-24 bg-indigo-900 text-amber-400 rounded-3xl flex items-center justify-center text-4xl sm:text-5xl mx-auto mb-5 shadow-lg rotate-3">
+        <i class="fa-solid fa-scroll"></i>
+      </div>
+
+      <span class="inline-block bg-rose-100 text-rose-700 font-extrabold px-4 py-1.5 rounded-full text-sm sm:text-base uppercase tracking-wider mb-3">
+        🚨 Allarme in classe! La porta si è chiusa!
+      </span>
+
+      <h2 class="text-3xl sm:text-5xl font-bold text-indigo-950 mb-4">
+        Intrappolati nel Laboratorio del Cartografo!
+      </h2>
+
+      <p class="text-lg sm:text-2xl text-slate-700 font-bold leading-relaxed mb-8 max-w-2xl mx-auto">
+        Il vecchio geografo <span class="text-indigo-700 font-extrabold">Professor Bussola</span> ha chiuso a chiave il laboratorio!
+        Per uscire dovete esplorare <span class="text-amber-700 font-extrabold">4 Stanze Segrete</span>, risolvere gli enigmi sulle carte geografiche e raccogliere le <span class="text-emerald-700 font-extrabold">4 cifre del lucchetto finale</span>!
+      </p>
+
+      <button onclick="startEscapeRoom()"
+        class="btn-3d glow-gold bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-indigo-950 font-black px-8 sm:px-12 py-4 sm:py-5 rounded-3xl text-2xl sm:text-3xl inline-flex items-center gap-4 cursor-pointer border-4 border-amber-600">
+        <i class="fa-solid fa-door-open"></i> Inizia la Fuga!
+      </button>
+    </section>
+
+    <!-- 2. SCHERMATA DI GIOCO: STANZA ATTIVA + ENIGMA INTERATTIVO -->
+    <section id="screen-room" class="hidden w-full max-w-6xl">
+      <!-- Barra di navigazione delle 4 stanze -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-4 mb-4">
+        <div id="room-tab-0" class="rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-amber-400 text-indigo-950 border-amber-500">
+          <i class="fa-solid fa-school mr-1"></i> <span class="hidden sm:inline">Stanza 1:</span> La Pianta
+        </div>
+        <div id="room-tab-1" class="rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-indigo-900/80 text-indigo-300 border-indigo-700">
+          <i class="fa-solid fa-mountain-sun mr-1"></i> <span class="hidden sm:inline">Stanza 2:</span> La Natura
+        </div>
+        <div id="room-tab-2" class="rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-indigo-900/80 text-indigo-300 border-indigo-700">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> <span class="hidden sm:inline">Stanza 3:</span> Il Parco
+        </div>
+        <div id="room-tab-3" class="rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-indigo-900/80 text-indigo-300 border-indigo-700">
+          <i class="fa-solid fa-earth-europe mr-1"></i> <span class="hidden sm:inline">Stanza 4:</span> Il Mondo
+        </div>
+      </div>
+
+      <!-- Contenitore Stanza -->
+      <div id="room-container" class="bg-amber-50 rounded-3xl shadow-2xl border-4 border-amber-500 p-5 sm:p-8 animate-pop">
+        <!-- Popolato dinamicamente per ciascuna delle 4 stanze -->
+      </div>
+    </section>
+
+    <!-- 3. SCHERMATA FINALE: IL LUCCHETTO DEL PORTONE D'USCITA -->
+    <section id="screen-lock" class="hidden w-full max-w-3xl bg-amber-50 rounded-3xl shadow-2xl border-4 border-amber-500 p-6 sm:p-10 text-center animate-pop">
+      <div class="w-20 h-20 bg-amber-400 text-indigo-950 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-md">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl font-bold text-indigo-950 mb-2">
+        Siete davanti al Portone d'Uscita!
+      </h2>
+      <p class="text-lg sm:text-xl text-slate-700 font-bold mb-6">
+        Inserite le <span class="text-indigo-700 font-extrabold">4 cifre segrete</span> che avete trovato nelle stanze per aprire il lucchetto!
+      </p>
+
+      <!-- Selettori delle 4 cifre del lucchetto -->
+      <div class="flex justify-center gap-3 sm:gap-5 mb-8">
+        <div class="flex flex-col items-center bg-indigo-950 p-3 sm:p-4 rounded-2xl border-4 border-amber-500 shadow-lg">
+          <button onclick="changeLockDigit(0, 1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-up"></i></button>
+          <span id="lock-val-0" class="text-4xl sm:text-6xl font-black text-white my-1 w-12 sm:w-16">0</span>
+          <button onclick="changeLockDigit(0, -1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-down"></i></button>
+        </div>
+
+        <div class="flex flex-col items-center bg-indigo-950 p-3 sm:p-4 rounded-2xl border-4 border-amber-500 shadow-lg">
+          <button onclick="changeLockDigit(1, 1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-up"></i></button>
+          <span id="lock-val-1" class="text-4xl sm:text-6xl font-black text-white my-1 w-12 sm:w-16">0</span>
+          <button onclick="changeLockDigit(1, -1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-down"></i></button>
+        </div>
+
+        <div class="flex flex-col items-center bg-indigo-950 p-3 sm:p-4 rounded-2xl border-4 border-amber-500 shadow-lg">
+          <button onclick="changeLockDigit(2, 1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-up"></i></button>
+          <span id="lock-val-2" class="text-4xl sm:text-6xl font-black text-white my-1 w-12 sm:w-16">0</span>
+          <button onclick="changeLockDigit(2, -1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-down"></i></button>
+        </div>
+
+        <div class="flex flex-col items-center bg-indigo-950 p-3 sm:p-4 rounded-2xl border-4 border-amber-500 shadow-lg">
+          <button onclick="changeLockDigit(3, 1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-up"></i></button>
+          <span id="lock-val-3" class="text-4xl sm:text-6xl font-black text-white my-1 w-12 sm:w-16">0</span>
+          <button onclick="changeLockDigit(3, -1)" class="text-amber-400 hover:text-white text-2xl sm:text-3xl p-2 cursor-pointer"><i class="fa-solid fa-caret-down"></i></button>
+        </div>
+      </div>
+
+      <div id="lock-error" class="hidden mb-4 bg-rose-100 border-2 border-rose-500 text-rose-800 font-extrabold px-4 py-3 rounded-2xl text-lg">
+        ❌ Codice errato! Controlla i numeri in alto nella barra del Codice Uscita!
+      </div>
+
+      <button onclick="tryUnlockDoor()"
+        class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-8 sm:px-12 py-4 rounded-3xl text-2xl sm:text-3xl inline-flex items-center gap-3 cursor-pointer border-4 border-emerald-700">
+        <i class="fa-solid fa-unlock"></i> Apri il Portone!
+      </button>
+    </section>
+
+    <!-- 4. SCHERMATA VITTORIA: LIBERI! -->
+    <section id="screen-victory" class="hidden w-full max-w-4xl bg-amber-50 rounded-3xl shadow-2xl border-4 border-emerald-500 p-8 sm:p-12 text-center animate-pop">
+      <div class="w-24 h-24 sm:w-28 sm:h-28 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-5xl sm:text-6xl mx-auto mb-5 shadow-inner">
+        <i class="fa-solid fa-door-open"></i>
+      </div>
+
+      <span class="inline-block bg-emerald-200 text-emerald-900 font-extrabold px-5 py-1.5 rounded-full text-base uppercase mb-3">
+        🎉 Siete riusciti a fuggire!
+      </span>
+
+      <h2 class="text-3xl sm:text-5xl font-bold text-indigo-950 mb-3">
+        Escape Room Superata!
+      </h2>
+      <p class="text-xl sm:text-2xl text-slate-700 font-bold mb-6">
+        Il Professor Bussola è fiero di voi: siete dei veri <span class="text-emerald-700 font-extrabold">Maestri delle Carte Geografiche</span>!
+      </p>
+
+      <div class="bg-white border-2 border-amber-300 rounded-3xl p-6 mb-8 max-w-md mx-auto shadow-sm">
+        <p class="text-sm font-extrabold uppercase text-slate-500">Tempo impiegato dalla classe</p>
+        <p id="final-time" class="text-4xl sm:text-5xl font-black text-indigo-900 mt-1">00:00</p>
+      </div>
+
+      <button onclick="resetEscapeRoom()"
+        class="btn-3d bg-amber-400 hover:bg-amber-300 text-indigo-950 font-black px-8 py-4 rounded-2xl text-xl sm:text-2xl inline-flex items-center gap-3 cursor-pointer border-4 border-amber-600">
+        <i class="fa-solid fa-rotate-right"></i> Gioca di Nuovo
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-2 text-xs sm:text-sm font-bold text-indigo-300/80">
+    Escape Room Didattica per la LIM • Geografia Classe 3ª Primaria
+  </footer>
+
+  <!-- ==================== LOGICA JAVASCRIPT E STANZE INTERATTIVE ==================== -->
+  <script>
+    // --- AUDIO SINTETIZZATO CON TONE.JS ---
+    let soundEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      if (!synth && typeof Tone !== 'undefined') {
+        synth = new Tone.PolySynth(Tone.Synth).toDestination();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      const btn = document.getElementById('btn-sound');
+      if (soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        btn.classList.replace('bg-slate-400', 'bg-amber-400');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        btn.classList.replace('bg-amber-400', 'bg-slate-400');
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (Tone.context.state !== 'running') Tone.start();
+        const now = Tone.now();
+        if (type === 'click') {
+          synth.triggerAttackRelease('G5', '32n', now);
+        } else if (type === 'unlock') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+          synth.triggerAttackRelease(['C6'], '8n', now + 0.14);
+        } else if (type === 'error') {
+          synth.triggerAttackRelease(['D3', 'Ab2'], '8n', now);
+        } else if (type === 'victory') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+          synth.triggerAttackRelease('G5', '16n', now + 0.2);
+          synth.triggerAttackRelease('C6', '4n', now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    // --- STATO DELL'ESCAPE ROOM ---
+    const SECRET_CODE = [4, 7, 2, 9]; // Le 4 cifre che si sbloccano nelle 4 stanze
+    let currentRoom = 0;
+    let unlockedDigits = [null, null, null, null];
+    let lockInputs = [0, 0, 0, 0];
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // Stato puzzle Stanza 2 (Abbinamento colori)
+    let selectedColorChip = null;
+    let room2Matches = { mountain: false, hill: false, plain: false, sea: false };
+
+    // Stato puzzle Stanza 4 (Vero/Falso interruttori)
+    let room4Switches = [null, null, null]; // true = VERO, false = FALSO
+
+    function startEscapeRoom() {
+      playSound('unlock');
+      currentRoom = 0;
+      unlockedDigits = [null, null, null, null];
+      lockInputs = [0, 0, 0, 0];
+      timerSeconds = 0;
+      selectedColorChip = null;
+      room2Matches = { mountain: false, hill: false, plain: false, sea: false };
+      room4Switches = [null, null, null];
+
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('screen-lock').classList.add('hidden');
+      document.getElementById('screen-room').classList.remove('hidden');
+
+      const inv = document.getElementById('hud-inventory');
+      inv.classList.remove('hidden');
+      inv.classList.add('flex');
+
+      document.getElementById('hud-timer').classList.remove('hidden');
+      document.getElementById('btn-restart').classList.remove('hidden');
+
+      updateInventoryUI();
+      startTimer();
+      renderRoom(0);
+    }
+
+    function resetEscapeRoom() {
+      stopTimer();
+      stopConfetti();
+      document.getElementById('screen-room').classList.add('hidden');
+      document.getElementById('screen-lock').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('hud-inventory').classList.add('hidden');
+      document.getElementById('hud-inventory').classList.remove('flex');
+      document.getElementById('hud-timer').classList.add('hidden');
+      document.getElementById('btn-restart').classList.add('hidden');
+      document.getElementById('screen-intro').classList.remove('hidden');
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    function updateInventoryUI() {
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById(`digit-slot-${i}`);
+        if (unlockedDigits[i] !== null) {
+          slot.textContent = unlockedDigits[i];
+          slot.className = 'w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-amber-400 border-2 border-amber-200 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-950 shadow-md animate-pop';
+        } else {
+          slot.textContent = '?';
+          slot.className = 'w-9 h-10 sm:w-11 sm:h-12 rounded-xl bg-indigo-950 border-2 border-dashed border-indigo-400 flex items-center justify-center font-black text-xl sm:text-2xl text-indigo-400';
+        }
+      }
+    }
+
+    function updateRoomTabs(activeIdx) {
+      for (let i = 0; i < 4; i++) {
+        const tab = document.getElementById(`room-tab-${i}`);
+        if (i === activeIdx) {
+          tab.className = 'rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-amber-400 text-indigo-950 border-amber-500 shadow-lg scale-[1.02]';
+        } else if (unlockedDigits[i] !== null) {
+          tab.className = 'rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-emerald-600 text-white border-emerald-400';
+        } else {
+          tab.className = 'rounded-2xl p-2.5 sm:p-3 text-center font-extrabold text-sm sm:text-lg border-2 transition-all bg-indigo-900/80 text-indigo-300 border-indigo-700';
+        }
+      }
+    }
+
+    // --- RENDERIZZAZIONE DELLE 4 STANZE ---
+    function renderRoom(roomIdx) {
+      currentRoom = roomIdx;
+      updateRoomTabs(roomIdx);
+      const container = document.getElementById('room-container');
+      container.classList.remove('animate-pop');
+      void container.offsetWidth;
+      container.classList.add('animate-pop');
+
+      if (roomIdx === 0) {
+        // STANZA 1: LA PIANTA DELLA SCUOLA (Tocca l'aula giusta seguendo gli indizi)
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 space-y-4">
+              <span class="inline-block bg-amber-200 text-amber-900 font-extrabold px-4 py-1 rounded-full text-sm">STANZA 1 DI 4 • LA PIANTA</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-indigo-950">Trova l'Aula del Tesoro!</h2>
+              <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-2 text-base sm:text-lg font-bold text-slate-700">
+                <p class="text-indigo-800 font-extrabold"><i class="fa-solid fa-magnifying-glass mr-2"></i>Leggi l'indizio del cartografo:</p>
+                <p>"Per trovare la prima cifra, osserva la <b>pianta della scuola</b>: la chiave è nascosta nella stanza che si trova <b>a destra del corridoio</b> e <b>sopra il cortile</b>, dove si gioca a palla!"</p>
+              </div>
+              <div id="room1-feedback" class="hidden rounded-2xl p-4 font-extrabold text-lg"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl p-4 border-4 border-indigo-200 shadow-inner">
+              <p class="text-center font-extrabold text-slate-500 text-sm uppercase mb-2">Tocca la stanza giusta sulla pianta!</p>
+              <svg viewBox="0 0 400 280" class="w-full h-auto max-h-[340px]">
+                <rect x="10" y="10" width="380" height="260" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+                
+                <!-- Stanza cliccabile 1: Aula 3A -->
+                <g onclick="checkRoom1('aula')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="25" y="25" width="150" height="90" rx="10" fill="#bfdbfe" stroke="#2563eb" stroke-width="3"/>
+                  <text x="100" y="65" font-size="18" font-weight="800" text-anchor="middle" fill="#1e3a8a">AULA 3ª A</text>
+                  <text x="100" y="88" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">(Banchi e lavagna)</text>
+                </g>
+
+                <!-- Stanza cliccabile 2: Palestra (CORRETTA) -->
+                <g onclick="checkRoom1('palestra')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="225" y="25" width="150" height="90" rx="10" fill="#fecaca" stroke="#dc2626" stroke-width="3"/>
+                  <text x="300" y="65" font-size="18" font-weight="800" text-anchor="middle" fill="#7f1d1d">PALESTRA</text>
+                  <text x="300" y="88" font-size="13" font-weight="700" text-anchor="middle" fill="#991b1b">(Canestro e palloni)</text>
+                </g>
+
+                <!-- Corridoio centrale -->
+                <g onclick="checkRoom1('corridoio')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="182" y="25" width="36" height="145" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="4,4"/>
+                  <text x="200" y="100" font-size="12" font-weight="800" text-anchor="middle" fill="#475569" transform="rotate(-90 200 100)">CORRIDOIO</text>
+                </g>
+
+                <!-- Biblioteca -->
+                <g onclick="checkRoom1('biblioteca')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="25" y="125" width="150" height="45" rx="8" fill="#e9d5ff" stroke="#7e22ce" stroke-width="3"/>
+                  <text x="100" y="153" font-size="16" font-weight="800" text-anchor="middle" fill="#581c87">BIBLIOTECA</text>
+                </g>
+
+                <!-- Mensa -->
+                <g onclick="checkRoom1('mensa')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="225" y="125" width="150" height="45" rx="8" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+                  <text x="300" y="153" font-size="16" font-weight="800" text-anchor="middle" fill="#7c2d12">MENSA</text>
+                </g>
+
+                <!-- Cortile -->
+                <g onclick="checkRoom1('cortile')" class="cursor-pointer hover:opacity-85 transition">
+                  <rect x="25" y="180" width="350" height="75" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/>
+                  <text x="200" y="222" font-size="18" font-weight="800" text-anchor="middle" fill="#14532d">CORTILE ESTERNO</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        `;
+      } else if (roomIdx === 1) {
+        // STANZA 2: LA CARTA FISICA DELL'ABRUZZO (Colora/Abbina i 4 colori fisici)
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block bg-emerald-200 text-emerald-900 font-extrabold px-4 py-1 rounded-full text-sm mb-1">STANZA 2 DI 4 • LA CARTA FISICA</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-indigo-950">Ripara i Colori dell'Abruzzo!</h2>
+              </div>
+              <p class="text-base sm:text-lg font-bold text-slate-700 bg-white px-4 py-2 rounded-2xl border-2 border-emerald-300">
+                1️⃣ Tocca un <b>colore</b> a sinistra, poi 2️⃣ tocca l'<b>elemento naturale</b> giusto!
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Colonna 1: I 4 barattoli di colore -->
+              <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                <button id="chip-brown" onclick="selectColor('brown')" class="btn-3d bg-amber-900 text-white p-4 sm:p-5 rounded-2xl font-extrabold text-xl flex flex-col items-center gap-2 border-4 border-amber-950 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-amber-700 border-2 border-white"></span>
+                  MARRONE
+                </button>
+                <button id="chip-yellow" onclick="selectColor('yellow')" class="btn-3d bg-yellow-400 text-slate-900 p-4 sm:p-5 rounded-2xl font-extrabold text-xl flex flex-col items-center gap-2 border-4 border-yellow-600 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-yellow-200 border-2 border-slate-800"></span>
+                  GIALLO
+                </button>
+                <button id="chip-green" onclick="selectColor('green')" class="btn-3d bg-green-600 text-white p-4 sm:p-5 rounded-2xl font-extrabold text-xl flex flex-col items-center gap-2 border-4 border-green-800 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-green-400 border-2 border-white"></span>
+                  VERDE
+                </button>
+                <button id="chip-blue" onclick="selectColor('blue')" class="btn-3d bg-sky-600 text-white p-4 sm:p-5 rounded-2xl font-extrabold text-xl flex flex-col items-center gap-2 border-4 border-sky-800 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-sky-300 border-2 border-white"></span>
+                  AZZURRO
+                </button>
+              </div>
+
+              <!-- Colonna 2: I 4 elementi dell'Abruzzo da colorare -->
+              <div class="space-y-3">
+                <button id="target-mountain" onclick="matchTarget('mountain', 'brown')" class="w-full bg-white hover:bg-slate-50 border-4 border-dashed border-slate-400 p-4 rounded-2xl flex items-center justify-between text-left font-extrabold text-lg sm:text-xl cursor-pointer transition">
+                  <span>🏔️ Gran Sasso e Maiella (Montagne)</span>
+                  <span id="badge-mountain" class="text-sm bg-slate-200 px-3 py-1 rounded-xl text-slate-600">Da colorare</span>
+                </button>
+
+                <button id="target-hill" onclick="matchTarget('hill', 'yellow')" class="w-full bg-white hover:bg-slate-50 border-4 border-dashed border-slate-400 p-4 rounded-2xl flex items-center justify-between text-left font-extrabold text-lg sm:text-xl cursor-pointer transition">
+                  <span>🌄 Colline abruzzesi</span>
+                  <span id="badge-hill" class="text-sm bg-slate-200 px-3 py-1 rounded-xl text-slate-600">Da colorare</span>
+                </button>
+
+                <button id="target-plain" onclick="matchTarget('plain', 'green')" class="w-full bg-white hover:bg-slate-50 border-4 border-dashed border-slate-400 p-4 rounded-2xl flex items-center justify-between text-left font-extrabold text-lg sm:text-xl cursor-pointer transition">
+                  <span>🌾 Pianure lungo la costa</span>
+                  <span id="badge-plain" class="text-sm bg-slate-200 px-3 py-1 rounded-xl text-slate-600">Da colorare</span>
+                </button>
+
+                <button id="target-sea" onclick="matchTarget('sea', 'blue')" class="w-full bg-white hover:bg-slate-50 border-4 border-dashed border-slate-400 p-4 rounded-2xl flex items-center justify-between text-left font-extrabold text-lg sm:text-xl cursor-pointer transition">
+                  <span>🌊 Fiume Pescara e Mar Adriatico</span>
+                  <span id="badge-sea" class="text-sm bg-slate-200 px-3 py-1 rounded-xl text-slate-600">Da colorare</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="room2-feedback" class="hidden rounded-2xl p-4 font-extrabold text-lg"></div>
+          </div>
+        `;
+      } else if (roomIdx === 2) {
+        // STANZA 3: LA CARTA TEMATICA DI DISNEYLAND PARIS (Conta i simboli sulla mappa tematica)
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 bg-pink-50 rounded-3xl p-4 border-4 border-pink-300 shadow-inner">
+              <p class="text-center font-extrabold text-pink-800 text-sm uppercase mb-2">Carta Tematica: Parco Divertimenti</p>
+              <svg viewBox="0 0 360 250" class="w-full h-auto max-h-[320px]">
+                <rect x="8" y="8" width="344" height="234" rx="16" fill="#fce7f3" stroke="#db2777" stroke-width="4"/>
+                <!-- Sentiero -->
+                <path d="M 40 200 Q 110 120 180 140 T 310 60" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+                
+                <!-- Simboli Castelli (3 castelli in totale, uno centrale grande e due torri/castelli) -->
+                <g transform="translate(150, 35)">
+                  <rect x="0" y="15" width="46" height="35" fill="#ec4899" rx="4"/>
+                  <polygon points="-4,15 10,0 23,15" fill="#7e22ce"/>
+                  <polygon points="23,15 36,0 50,15" fill="#7e22ce"/>
+                </g>
+                <!-- Giostre (2 ruote) -->
+                <circle cx="65" cy="90" r="24" fill="none" stroke="#2563eb" stroke-width="5"/>
+                <circle cx="65" cy="90" r="5" fill="#2563eb"/>
+                <circle cx="275" cy="175" r="24" fill="none" stroke="#2563eb" stroke-width="5"/>
+                <circle cx="275" cy="175" r="5" fill="#2563eb"/>
+                <!-- Gelaterie / Ristoro (4 gelati!) -->
+                <text x="55" y="185" font-size="28">🍦</text>
+                <text x="145" y="195" font-size="28">🍦</text>
+                <text x="235" y="105" font-size="28">🍦</text>
+                <text x="295" y="55" font-size="28">🍦</text>
+
+                <!-- Legenda in basso -->
+                <rect x="18" y="208" width="324" height="26" rx="8" fill="#ffffff" opacity="0.9"/>
+                <text x="180" y="226" font-size="13" font-weight="800" text-anchor="middle" fill="#831843">
+                  LEGENDA: 🏰 Castello  •  🎡 Giostre  •  🍦 Punto Ristoro
+                </text>
+              </svg>
+            </div>
+
+            <div class="lg:col-span-6 space-y-4">
+              <span class="inline-block bg-pink-200 text-pink-900 font-extrabold px-4 py-1 rounded-full text-sm">STANZA 3 DI 4 • LA CARTA TEMATICA</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-indigo-950">Leggi i Simboli del Parco!</h2>
+              <p class="text-base sm:text-lg font-bold text-slate-700">
+                Questa è una <b>carta tematica</b> di Disneyland Paris! Osserva bene la legenda e conta quanti simboli <b>"Punto Ristoro (🍦)"</b> ci sono in tutto il parco:
+              </p>
+
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="checkRoom3(2)" class="btn-3d bg-white hover:bg-pink-100 border-4 border-pink-400 p-4 rounded-2xl font-black text-2xl text-indigo-950 cursor-pointer">
+                  2 Gelati 🍦
+                </button>
+                <button onclick="checkRoom3(3)" class="btn-3d bg-white hover:bg-pink-100 border-4 border-pink-400 p-4 rounded-2xl font-black text-2xl text-indigo-950 cursor-pointer">
+                  3 Gelati 🍦
+                </button>
+                <button onclick="checkRoom3(4)" class="btn-3d bg-white hover:bg-pink-100 border-4 border-pink-400 p-4 rounded-2xl font-black text-2xl text-indigo-950 cursor-pointer">
+                  4 Gelati 🍦
+                </button>
+                <button onclick="checkRoom3(5)" class="btn-3d bg-white hover:bg-pink-100 border-4 border-pink-400 p-4 rounded-2xl font-black text-2xl text-indigo-950 cursor-pointer">
+                  5 Gelati 🍦
+                </button>
+              </div>
+
+              <div id="room3-feedback" class="hidden rounded-2xl p-4 font-extrabold text-lg"></div>
+            </div>
+          </div>
+        `;
+      } else if (roomIdx === 3) {
+        // STANZA 4: MAPPAMONDO, PLANISFERO E LE 3 REGOLE (Interruttori Vero/Falso)
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="inline-block bg-sky-200 text-sky-900 font-extrabold px-4 py-1 rounded-full text-sm mb-1">STANZA 4 DI 4 • L'ULTIMA CIFRA</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-indigo-950">Gli Interruttori della Verità!</h2>
+              <p class="text-base sm:text-lg font-bold text-slate-700">
+                Imposta ogni frase su <b>VERO</b> o <b>FALSO</b> per sbloccare l'ultima cifra del portone:
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <!-- Frase 1 -->
+              <div class="bg-white border-2 border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="font-extrabold text-lg sm:text-xl text-slate-800">
+                  1. Il <b>mappamondo</b> rappresenta la Terra nella sua vera forma sferica.
+                </p>
+                <div class="flex gap-2 shrink-0">
+                  <button id="sw-0-true" onclick="setSwitch(0, true)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">VERO</button>
+                  <button id="sw-0-false" onclick="setSwitch(0, false)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">FALSO</button>
+                </div>
+              </div>
+
+              <!-- Frase 2 -->
+              <div class="bg-white border-2 border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="font-extrabold text-lg sm:text-xl text-slate-800">
+                  2. La <b>carta politica</b> mostra solo le montagne e i fiumi, senza confini.
+                </p>
+                <div class="flex gap-2 shrink-0">
+                  <button id="sw-1-true" onclick="setSwitch(1, true)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">VERO</button>
+                  <button id="sw-1-false" onclick="setSwitch(1, false)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">FALSO</button>
+                </div>
+              </div>
+
+              <!-- Frase 3 -->
+              <div class="bg-white border-2 border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="font-extrabold text-lg sm:text-xl text-slate-800">
+                  3. Le carte geografiche sono <b>ridotte, simboliche e approssimate</b>.
+                </p>
+                <div class="flex gap-2 shrink-0">
+                  <button id="sw-2-true" onclick="setSwitch(2, true)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">VERO</button>
+                  <button id="sw-2-false" onclick="setSwitch(2, false)" class="px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 cursor-pointer">FALSO</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <div id="room4-feedback" class="hidden rounded-2xl p-3 sm:p-4 font-extrabold text-lg flex-grow"></div>
+              <button onclick="checkRoom4()"
+                class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-8 py-4 rounded-2xl text-xl flex items-center gap-2 cursor-pointer ml-auto">
+                <i class="fa-solid fa-bolt"></i> Controlla Interruttori
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // --- LOGICA ENIGMA STANZA 1 ---
+    function checkRoom1(roomName) {
+      if (unlockedDigits[0] !== null) return;
+      const fb = document.getElementById('room1-feedback');
+      if (roomName === 'palestra') {
+        playSound('unlock');
+        unlockedDigits[0] = SECRET_CODE[0];
+        updateInventoryUI();
+        updateRoomTabs(0);
+        fb.className = 'rounded-2xl p-4 font-extrabold text-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-950 flex items-center justify-between gap-3 animate-pop';
+        fb.innerHTML = `
+          <span>🔑 Bravissimi! Era in <b>Palestra</b>! Prima cifra trovata: <b class="text-2xl text-emerald-700">${SECRET_CODE[0]}</b></span>
+          <button onclick="renderRoom(1)" class="btn-3d bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-lg cursor-pointer shrink-0">Stanza 2 <i class="fa-solid fa-arrow-right"></i></button>
+        `;
+      } else {
+        playSound('error');
+        fb.className = 'rounded-2xl p-4 font-extrabold text-base bg-rose-100 border-2 border-rose-400 text-rose-900 animate-shake';
+        fb.textContent = `❌ Non è lì! Rileggi bene: a destra del corridoio e sopra il cortile...`;
+      }
+    }
+
+    // --- LOGICA ENIGMA STANZA 2 ---
+    function selectColor(color) {
+      if (unlockedDigits[1] !== null) return;
+      playSound('click');
+      selectedColorChip = color;
+      ['brown', 'yellow', 'green', 'blue'].forEach(c => {
+        const el = document.getElementById(`chip-${c}`);
+        if (c === color) {
+          el.classList.add('ring-4', 'ring-indigo-500', 'scale-105');
+        } else {
+          el.classList.remove('ring-4', 'ring-indigo-500', 'scale-105');
+        }
+      });
+    }
+
+    function matchTarget(targetKey, expectedColor) {
+      if (unlockedDigits[1] !== null || room2Matches[targetKey]) return;
+      const fb = document.getElementById('room2-feedback');
+
+      if (!selectedColorChip) {
+        playSound('error');
+        fb.className = 'rounded-2xl p-3 font-extrabold text-base bg-amber-100 border-2 border-amber-500 text-amber-950';
+        fb.textContent = '👆 Prima tocca uno dei 4 colori a sinistra!';
+        return;
+      }
+
+      if (selectedColorChip === expectedColor) {
+        playSound('click');
+        room2Matches[targetKey] = true;
+        const targetBtn = document.getElementById(`target-${targetKey}`);
+        const badge = document.getElementById(`badge-${targetKey}`);
+
+        const colorStyles = {
+          brown: 'bg-amber-900 text-white border-amber-950',
+          yellow: 'bg-yellow-300 text-slate-900 border-yellow-600',
+          green: 'bg-green-600 text-white border-green-800',
+          blue: 'bg-sky-600 text-white border-sky-800'
+        };
+
+        targetBtn.className = `w-full p-4 rounded-2xl border-4 flex items-center justify-between text-left font-extrabold text-lg sm:text-xl transition ${colorStyles[expectedColor]}`;
+        badge.className = 'text-sm bg-white/90 text-slate-900 px-3 py-1 rounded-xl font-black';
+        badge.textContent = '✓ Colorato!';
+        fb.classList.add('hidden');
+
+        // Controlla se tutti e 4 sono completati
+        if (Object.values(room2Matches).every(Boolean)) {
+          playSound('unlock');
+          unlockedDigits[1] = SECRET_CODE[1];
+          updateInventoryUI();
+          updateRoomTabs(1);
+          fb.className = 'rounded-2xl p-4 font-extrabold text-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-950 flex items-center justify-between gap-3 animate-pop';
+          fb.innerHTML = `
+            <span>🔑 Carta Fisica completata! Seconda cifra trovata: <b class="text-2xl text-emerald-700">${SECRET_CODE[1]}</b></span>
+            <button onclick="renderRoom(2)" class="btn-3d bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-lg cursor-pointer shrink-0">Stanza 3 <i class="fa-solid fa-arrow-right"></i></button>
+          `;
+        }
+      } else {
+        playSound('error');
+        fb.className = 'rounded-2xl p-3 font-extrabold text-base bg-rose-100 border-2 border-rose-400 text-rose-900 animate-shake';
+        fb.textContent = '❌ Colore sbagliato per questo elemento! Riprova!';
+      }
+    }
+
+    // --- LOGICA ENIGMA STANZA 3 ---
+    function checkRoom3(count) {
+      if (unlockedDigits[2] !== null) return;
+      const fb = document.getElementById('room3-feedback');
+      if (count === 4) {
+        playSound('unlock');
+        unlockedDigits[2] = SECRET_CODE[2];
+        updateInventoryUI();
+        updateRoomTabs(2);
+        fb.className = 'rounded-2xl p-4 font-extrabold text-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-950 flex items-center justify-between gap-3 animate-pop';
+        fb.innerHTML = `
+          <span>🔑 Esatto, sono 4 punti ristoro! Terza cifra trovata: <b class="text-2xl text-emerald-700">${SECRET_CODE[2]}</b></span>
+          <button onclick="renderRoom(3)" class="btn-3d bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-lg cursor-pointer shrink-0">Stanza 4 <i class="fa-solid fa-arrow-right"></i></button>
+        `;
+      } else {
+        playSound('error');
+        fb.className = 'rounded-2xl p-3 font-extrabold text-base bg-rose-100 border-2 border-rose-400 text-rose-900 animate-shake';
+        fb.textContent = '❌ Conta di nuovo tutti i coni gelato (🍦) sparsi lungo il sentiero!';
+      }
+    }
+
+    // --- LOGICA ENIGMA STANZA 4 ---
+    function setSwitch(idx, val) {
+      if (unlockedDigits[3] !== null) return;
+      playSound('click');
+      room4Switches[idx] = val;
+      const btnTrue = document.getElementById(`sw-${idx}-true`);
+      const btnFalse = document.getElementById(`sw-${idx}-false`);
+
+      if (val === true) {
+        btnTrue.className = 'px-5 py-2.5 rounded-xl font-black text-lg border-2 border-emerald-700 bg-emerald-500 text-white shadow cursor-pointer';
+        btnFalse.className = 'px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 text-slate-600 cursor-pointer';
+      } else {
+        btnFalse.className = 'px-5 py-2.5 rounded-xl font-black text-lg border-2 border-rose-700 bg-rose-500 text-white shadow cursor-pointer';
+        btnTrue.className = 'px-5 py-2.5 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-100 text-slate-600 cursor-pointer';
+      }
+    }
+
+    function checkRoom4() {
+      if (unlockedDigits[3] !== null) return;
+      const fb = document.getElementById('room4-feedback');
+
+      if (room4Switches.includes(null)) {
+        playSound('error');
+        fb.className = 'rounded-2xl p-3 font-extrabold text-base bg-amber-100 border-2 border-amber-500 text-amber-950';
+        fb.textContent = '⚠️ Rispondi a tutte e 3 le frasi prima di controllare!';
+        return;
+      }
+
+      // Risposte corrette: [true, false, true]
+      if (room4Switches[0] === true && room4Switches[1] === false && room4Switches[2] === true) {
+        playSound('unlock');
+        unlockedDigits[3] = SECRET_CODE[3];
+        updateInventoryUI();
+        updateRoomTabs(3);
+        fb.className = 'rounded-2xl p-4 font-extrabold text-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-950 flex items-center justify-between gap-3 animate-pop w-full';
+        fb.innerHTML = `
+          <span>🔑 Tutte giuste! Ultima cifra trovata: <b class="text-2xl text-emerald-700">${SECRET_CODE[3]}</b>! Correte al portone!</span>
+          <button onclick="openFinalLockScreen()" class="btn-3d bg-amber-400 text-indigo-950 border-2 border-amber-600 px-5 py-2.5 rounded-xl text-lg cursor-pointer shrink-0">Vai al Lucchetto <i class="fa-solid fa-lock"></i></button>
+        `;
+      } else {
+        playSound('error');
+        fb.className = 'rounded-2xl p-3 font-extrabold text-base bg-rose-100 border-2 border-rose-400 text-rose-900 animate-shake';
+        fb.textContent = '❌ C’è un errore! Ricorda: la carta politica mostra confini e città, NON solo monti e fiumi!';
+      }
+    }
+
+    // --- SCHERMATA LUCCHETTO FINALE ---
+    function openFinalLockScreen() {
+      playSound('click');
+      document.getElementById('screen-room').classList.add('hidden');
+      document.getElementById('screen-lock').classList.remove('hidden');
+      document.getElementById('lock-error').classList.add('hidden');
+    }
+
+    function changeLockDigit(pos, delta) {
+      playSound('click');
+      lockInputs[pos] = (lockInputs[pos] + delta + 10) % 10;
+      document.getElementById(`lock-val-${pos}`).textContent = lockInputs[pos];
+      document.getElementById('lock-error').classList.add('hidden');
+    }
+
+    function tryUnlockDoor() {
+      const isMatch = lockInputs.every((val, idx) => val === SECRET_CODE[idx]);
+      if (isMatch) {
+        stopTimer();
+        playSound('victory');
+        startConfetti();
+        document.getElementById('screen-lock').classList.add('hidden');
+        document.getElementById('screen-victory').classList.remove('hidden');
+        document.getElementById('final-time').textContent = document.getElementById('timer-display').textContent;
+      } else {
+        playSound('error');
+        const err = document.getElementById('lock-error');
+        err.classList.remove('hidden');
+        err.classList.remove('animate-shake');
+        void err.offsetWidth;
+        err.classList.add('animate-shake');
+      }
+    }
+
+    // --- CORIANDOLI FINALI ---
+    let confettiAnimId = null;
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      particles = [];
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#a855f7'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 10 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3 + 2,
+          speedX: Math.random() * 2 - 1,
+          angle: Math.random() * 360
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.angle += 4;
+        if (p.y > canvas.height) p.y = -10;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
