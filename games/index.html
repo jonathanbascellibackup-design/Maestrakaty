@@ -74,11 +74,13 @@
             margin: 0;
             padding: 0;
             line-height: 1.6;
+            overflow-x: hidden;
         }
 
         h1, h2, h3 {
             font-family: 'Fredoka', sans-serif;
             margin-top: 0;
+            overflow-wrap: break-word;
         }
 
         /* Header */
@@ -202,7 +204,7 @@
         .info-banner {
             background: #ffffff;
             border-radius: 20px;
-            padding: 20px 30px;
+            padding: 20px 26px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
             border: 2px solid #ccfbf1;
             display: flex;
@@ -215,22 +217,27 @@
 
         .info-banner-text {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 15px;
             font-size: 1.05rem;
             font-weight: 700;
             color: var(--text-dark);
+            flex: 1 1 260px;
+            min-width: 0;
+            overflow-wrap: break-word;
         }
 
         .info-banner-text i {
             font-size: 1.8rem;
             color: var(--accent);
+            flex-shrink: 0;
+            margin-top: 2px;
         }
 
         /* Griglia Progetti */
         .projects-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 32px;
         }
 
@@ -243,6 +250,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            min-width: 0;
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
@@ -253,7 +261,7 @@
         }
 
         .card-header {
-            padding: 28px 28px 20px 28px;
+            padding: 26px 24px 20px 24px;
             color: #ffffff;
             position: relative;
         }
@@ -307,17 +315,18 @@
         }
 
         .titolo-progetto {
-            font-size: 1.75rem;
+            font-size: 1.7rem;
             line-height: 1.2;
             margin-bottom: 0;
         }
 
         .card-body {
-            padding: 26px 28px;
+            padding: 24px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            min-width: 0;
         }
 
         .card-description {
@@ -325,36 +334,47 @@
             color: var(--text-muted);
             margin-top: 0;
             margin-bottom: 20px;
+            overflow-wrap: break-word;
         }
 
         .features-list {
             list-style: none;
-            padding: 0;
             margin: 0 0 26px 0;
             background: #f8fafc;
             border-radius: 16px;
-            padding: 15px 18px;
+            padding: 16px;
             border: 1px solid #e2e8f0;
         }
 
         .features-list li {
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 700;
             color: var(--text-dark);
-            margin-bottom: 8px;
+            margin-bottom: 12px;
             display: flex;
-            align-items: center;
-            gap: 10px;
+            align-items: flex-start;
+            gap: 12px;
+            line-height: 1.45;
         }
 
         .features-list li:last-child {
             margin-bottom: 0;
         }
 
-        .features-list i {
+        .features-list li > i {
             color: var(--primary);
-            width: 18px;
+            width: 20px;
             text-align: center;
+            flex-shrink: 0;
+            margin-top: 3px;
+            font-size: 1rem;
+        }
+
+        .features-list li > span {
+            flex: 1 1 0;
+            min-width: 0;
+            overflow-wrap: break-word;
+            word-break: normal;
         }
 
         .btn-play {
@@ -363,14 +383,15 @@
             justify-content: center;
             gap: 12px;
             width: 100%;
-            padding: 16px 24px;
+            padding: 16px 20px;
             border-radius: 16px;
             font-family: 'Fredoka', sans-serif;
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 600;
             text-decoration: none;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            text-align: center;
             transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
         }
 
@@ -413,13 +434,26 @@
 
         @media (max-width: 600px) {
             header h1 {
-                font-size: 2.1rem;
+                font-size: 2.05rem;
             }
             header p.subtitle {
                 font-size: 1.05rem;
             }
+            main {
+                padding: 0 14px;
+            }
             .projects-grid {
                 grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .card-header {
+                padding: 22px 20px 18px 20px;
+            }
+            .card-body {
+                padding: 20px;
+            }
+            .titolo-progetto {
+                font-size: 1.5rem;
             }
         }
     </style>
@@ -480,9 +514,9 @@
                             </p>
 
                             <ul class="features-list">
-                                <li><i class="fa-solid fa-door-open"></i> 4 stanze interattive (Pianta, Carta Fisica, Tematica, Vero/Falso)</li>
-                                <li><i class="fa-solid fa-stopwatch"></i> Cronometro di classe ed effetti sonori integrati</li>
-                                <li><i class="fa-solid fa-lock"></i> Lucchetto combinato finale con festeggiamento</li>
+                                <li><i class="fa-solid fa-door-open"></i> <span>4 stanze interattive (Pianta, Carta Fisica, Tematica, Vero/Falso)</span></li>
+                                <li><i class="fa-solid fa-stopwatch"></i> <span>Cronometro di classe ed effetti sonori integrati</span></li>
+                                <li><i class="fa-solid fa-lock"></i> <span>Lucchetto combinato finale con festeggiamento</span></li>
                             </ul>
                         </div>
 
@@ -514,9 +548,9 @@
                             </p>
 
                             <ul class="features-list">
-                                <li><i class="fa-solid fa-users"></i> Modalità <strong>Classe Intera</strong> oppure sfida <strong>2 Squadre (Sole vs Luna)</strong></li>
-                                <li><i class="fa-solid fa-hand-pointer"></i> Pulsanti giganti ad alta leggibilità per il tocco alla LIM</li>
-                                <li><i class="fa-solid fa-lightbulb"></i> Feedback didattico spiegato ad ogni turno</li>
+                                <li><i class="fa-solid fa-users"></i> <span>Modalità: Classe Intera oppure sfida a 2 Squadre (Sole vs Luna)</span></li>
+                                <li><i class="fa-solid fa-hand-pointer"></i> <span>Pulsanti giganti ad alta leggibilità per il tocco alla LIM</span></li>
+                                <li><i class="fa-solid fa-lightbulb"></i> <span>Feedback didattico spiegato ad ogni turno</span></li>
                             </ul>
                         </div>
 
